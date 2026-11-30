@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `README.md` — **Reference docs** index linking each `references/` area.
 
 ### Changed
+- `crowdsec-service-api`: the SAPI key is read from `CROWDSEC_SAPI_KEY` only; the skill no
+  longer reads or writes `~/.config/crowdsec/sapi_key`.
 - Install docs (`install/bare-metal.md`, `operate/upgrades.md`, `configure/bouncers/web-servers.md`)
   add the packagecloud repos explicitly (GPG key + apt source / dnf `.repo`) instead of piping
   `install.crowdsec.net` or `script.deb.sh` into a root shell.
