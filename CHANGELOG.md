@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `README.md` — **Reference docs** index linking each `references/` area.
 
 ### Changed
+- Install docs (`install/bare-metal.md`, `operate/upgrades.md`, `configure/bouncers/web-servers.md`)
+  add the packagecloud repos explicitly (GPG key + apt source / dnf `.repo`) instead of piping
+  `install.crowdsec.net` or `script.deb.sh` into a root shell.
 - `check-verification.py` accepts `hubtest` as a canonical env; the validate workflow runs it
   on every skill under `skills/`, not only `skills/crowdsec`.
 - Contributor conventions moved from the root `CLAUDE.md` to `.claude/CLAUDE.md` (still loaded by

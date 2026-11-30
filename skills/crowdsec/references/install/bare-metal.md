@@ -1,28 +1,51 @@
 ---
 verified:
-  - date: 2026-05-21
-    version: "1.7.8"
+  - date: 2026-11-17
+    version: "1.8.2"
     env: systemd
-    notes: "apt + systemd install path"
+    notes: "explicit apt repo setup (any/any) + install on Debian 13; dnf path not run"
 ---
 
 # Install — bare metal (apt/dnf + systemd)
 
 Canonical docs: <https://docs.crowdsec.net/docs/next/getting_started/installation/linux> · post-install <https://docs.crowdsec.net/docs/next/getting_started/post_installation/acquisition>
 
-This is the operational layer over the canonical install. Follow the doc for the
-exact repo line for your distro; the notes below are what the doc doesn't tell
-you, for a 1.7.x Debian/Ubuntu box.
+This is the operational layer over the canonical install. The notes below cover
+native packages and systemd on Debian-like and RHEL-family systems.
 
 ## 1 — Add the repository and install
 
-The canonical path is the packagecloud one-liner, which drops a signed apt/dnf
-repo and installs the engine:
+Add the signed packagecloud repository explicitly, then install with the native
+package manager. Don't pipe a remote script into a root shell.
+
+### Debian-like systems (Debian, Ubuntu, derivatives) — `any/any` source
+
+The repository is published as **`any/any`**: don't substitute a Debian or Ubuntu
+codename.
 
 ```bash
-curl -s https://install.crowdsec.net | sudo sh        # adds the repo
-sudo apt install crowdsec                              # or: sudo dnf install crowdsec
+sudo apt-get update && sudo apt-get install -y ca-certificates curl gnupg
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://packagecloud.io/crowdsec/crowdsec/gpgkey \
+  | sudo gpg --dearmor -o /etc/apt/keyrings/crowdsec_crowdsec-archive-keyring.gpg
+echo "deb [signed-by=/etc/apt/keyrings/crowdsec_crowdsec-archive-keyring.gpg] https://packagecloud.io/crowdsec/crowdsec/any/ any main" \
+  | sudo tee /etc/apt/sources.list.d/crowdsec_crowdsec.list
+sudo apt-get update
+apt-cache policy crowdsec        # candidate must come from packagecloud.io/crowdsec/crowdsec/any any/main
+sudo apt-get install -y crowdsec
 ```
+
+### RHEL-family systems (RHEL, Rocky, Alma, Fedora, Amazon Linux) — *untested*
+
+```bash
+curl -fsSL "https://packagecloud.io/install/repositories/crowdsec/crowdsec/config_file.repo?os=rpm_any&dist=rpm_any&source=script" \
+  | sudo tee /etc/yum.repos.d/crowdsec_crowdsec.repo
+sudo dnf makecache --repo crowdsec_crowdsec
+sudo dnf install crowdsec
+```
+
+The `.repo` file is plain configuration (`baseurl`, `gpgkey`, `repo_gpgcheck`) —
+read it before installing.
 
 What this lays down:
 
@@ -36,7 +59,7 @@ What this lays down:
   the service fail *before* start, and `systemctl reload` also runs `-t` first —
   a broken acquisition file blocks the reload (you keep the old config running).
 
-The installer auto-runs `cscli setup`, which **detects running services and log
+The package's post-install runs `cscli setup`, which **detects running services and log
 files** and generates per-service acquisition under `/etc/crowdsec/acquis.d/`
 (e.g. `setup.linux.yaml`, `setup.sshd.yaml`, `setup.nginx.yaml`). It also
 installs matching hub collections and enrolls CAPI (community blocklist).
