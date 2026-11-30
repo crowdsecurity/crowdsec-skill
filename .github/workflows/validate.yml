@@ -1,7 +1,8 @@
 name: validate
 
-# Runs on every PR and push to main: lints the plugin and asserts the two
-# manifests agree on the version, so drift can never reach main.
+# Runs on every PR and push to main: lints the plugin and guards the version
+# field, so drift can never reach main. The release workflow is the only thing
+# allowed to change that field; a PR that edits it by hand is rejected here.
 
 on:
   pull_request:
@@ -13,6 +14,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # The version a human typed when cutting a release is written by
+      # .github/workflows/release.yml and nowhere else. A hand-edited bump in a
+      # PR puts main ahead of the newest tag, which is how 0.3.0 ended up
+      # advertised with no release behind it.
+      - name: Reject hand-edited version bumps
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          BEFORE=$(git show "$BASE:.claude-plugin/plugin.json" | jq -r '.version')
+          AFTER=$(jq -r '.version' .claude-plugin/plugin.json)
+          if [ "$BEFORE" != "$AFTER" ]; then
+            echo "::error::This PR changes the plugin version ($BEFORE -> $AFTER). Versions are set by the release workflow; drop the change and cut a release instead."
+            exit 1
+          fi
+          echo "version unchanged: $AFTER"
 
       - name: Check version consistency
         run: |

@@ -24,6 +24,7 @@ When you run a doc's commands and see them work, stamp it in the same change.
 
 | Check | Fails the build? |
 |---|---|
+| PR does not hand-edit the plugin version | yes |
 | `plugin.json` and `marketplace.json` versions agree | yes |
 | `claude plugin validate .` | yes |
 | Malformed `verified:` frontmatter | yes |
@@ -34,6 +35,21 @@ Run the verification report locally with:
 ```bash
 python3 skills/crowdsec/scripts/check-verification.py
 ```
+
+## Cutting a release
+
+Versions are set by a human at release time, never in a feature PR — CI rejects a PR that
+edits the version field. Leave your notes under `[Unreleased]` in the changelog and let the
+release do the rest.
+
+To release: run the **release** workflow from the Actions tab and type the version
+(`0.3.1`, no leading `v`). It writes that version into both manifests, the changelog and the
+README badge, commits to `main`, and tags *that commit* — so `git show v0.3.1:.claude-plugin/plugin.json`
+always reports `0.3.1`. The GitHub Release and the skill archives are created from the same
+commit.
+
+Do not publish a release from the GitHub UI. That creates the tag before the workflow can
+bump anything, which is what left tags v0.1.0–v0.2.3 each reporting the previous version.
 
 ## Scope
 
