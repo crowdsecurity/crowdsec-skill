@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - `check-verification.py` accepts `hubtest` as a canonical env; the validate workflow runs it
   on every skill under `skills/`, not only `skills/crowdsec`.
+- Contributor conventions moved from the root `CLAUDE.md` to `.claude/CLAUDE.md` (still loaded by
+  Claude Code in this repo; no longer flagged as unloaded plugin context).
 - `SKILL.md` — bot-detection routing rows, boundary row, trigger phrases in `description`,
   and a new **Step 1.6 — Feature compatibility** table holding minimum engine versions and
   feature prerequisites in one place.
