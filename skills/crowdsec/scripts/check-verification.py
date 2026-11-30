@@ -2,7 +2,7 @@
 """Report verification coverage across the CrowdSec skill's reference docs.
 
 A reference doc records when its recipes were last exercised against a real
-environment in a YAML `verified:` frontmatter block (see CLAUDE.md §
+environment in a YAML `verified:` frontmatter block (see .claude/CLAUDE.md §
 "Verification tracking"). This static checker — stdlib only, safe to run on the
 local working copy — walks the docs and reports:
 
@@ -24,7 +24,7 @@ from pathlib import Path
 # skills/crowdsec/scripts/check-verification.py -> skills/crowdsec (the default --root)
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 
-CANONICAL_ENVS = {"systemd", "docker", "k8s", "sapi"}
+CANONICAL_ENVS = {"systemd", "docker", "k8s", "sapi", "hubtest"}
 REQUIRED_KEYS = ("date", "version", "env")
 OPTIONAL_KEYS = ("notes",)
 ALLOWED_KEYS = set(REQUIRED_KEYS) | set(OPTIONAL_KEYS)
