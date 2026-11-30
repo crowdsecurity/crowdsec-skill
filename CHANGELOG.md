@@ -8,27 +8,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `skills/crowdsec-hub-authoring/` — new skill for writing, testing and reviewing
+  crowdsecurity/hub items: parsers, scenarios, whitelists/postoverflows, collections and
+  contexts, AppSec rules/virtual patches, `cscli hubtest` tests and a PR review checklist.
+  Registered in `plugin.json`. Every reference doc is verified (`env: hubtest`, CrowdSec
+  1.8.2) by running its examples through `cscli hubtest` / `cscli explain`.
+- Release workflow attaches `crowdsec-hub-authoring-skill-vX.Y.Z.zip` for the claude.ai uploader.
 - `references/appsec/bot-detection/` — bot detection / AppSec challenge mode (CrowdSec 1.8):
   `overview.md` (PoW + fingerprint model, challenge envelope, event vocabulary, bouncer
   support), `deploy.md` (bundle choice, glob acquisition, bouncer wiring, four-step smoke
   test), `configure.md` (the `challenge:` block, multi-instance `master_secret`, difficulty
   levels), `customize.md` (hook/helper matrix, exemptions, `MatchKnownBot` datafiles,
   fingerprint scoring, custom scenarios), `troubleshoot.md` (10 symptoms + metrics reading).
+- `CONTRIBUTING.md` and `.github/ISSUE_TEMPLATE/` (bug report, coverage request,
+  routing config).
+- `README.md` — **Reference docs** index linking each `references/` area.
 
 ### Changed
 - Install docs (`install/bare-metal.md`, `operate/upgrades.md`, `configure/bouncers/web-servers.md`)
   add the packagecloud repos explicitly (GPG key + apt source / dnf `.repo`) instead of piping
   `install.crowdsec.net` or `script.deb.sh` into a root shell.
+- `check-verification.py` accepts `hubtest` as a canonical env; the validate workflow runs it
+  on every skill under `skills/`, not only `skills/crowdsec`.
+- Contributor conventions moved from the root `CLAUDE.md` to `.claude/CLAUDE.md` (still loaded by
+  Claude Code in this repo; no longer flagged as unloaded plugin context).
 - `SKILL.md` — bot-detection routing rows, boundary row, trigger phrases in `description`,
   and a new **Step 1.6 — Feature compatibility** table holding minimum engine versions and
   feature prerequisites in one place.
 - `references/appsec/{overview,configure,deploy,troubleshoot}.md` — `challenge` action,
   `on_challenge` / `on_challenge_submit` hooks, and pointers into `bot-detection/`.
 - `references/configure/bouncers/web-servers.md` — per-bouncer bot-detection capability column.
+- `README.md` — title and opening rewritten to state what the plugin is and which agents it
+  targets; version badge now reads `plugin.json` at render time; emoji removed from headings
+  so anchors are stable; marketplace/plugin/skill naming stated explicitly.
+- `CLAUDE.md` — `install/` layout row lists `pfsense.md`.
 
 ### Fixed
 - `references/install/console.md` — `cscli console enroll` enables `manual` and `context`
   (with `tainted`); the `share_*` false defaults only apply to never-enrolled engines.
+- `README.md` — Install row said OpnSense; the install doc covers pfSense. OPNsense/FreeBSD
+  is covered under `configure/` and `appsec/`, not `install/`.
+- `README.md` — doc link pointed at `doc.crowdsec.net`; now `docs.crowdsec.net` throughout.
 
 ## [0.2.3] - 2026-05-29
 
