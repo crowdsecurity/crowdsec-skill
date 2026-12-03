@@ -10,7 +10,7 @@ Codex, and Claude.ai install, configure, operate, and debug
 [CrowdSec](https://docs.crowdsec.net) — the engine, `cscli`, bouncers, and the WAF/AppSec
 component — across bare-metal/systemd, Docker, pfSense/OPNsense, and Kubernetes/Helm.
 
-[![Version](https://img.shields.io/badge/dynamic/json?label=version&query=%24.version&url=https%3A%2F%2Fraw.githubusercontent.com%2Fcrowdsecurity%2Fcrowdsec-skill%2Fmain%2F.claude-plugin%2Fplugin.json&color=blue)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/dynamic/json?label=version&query=%24.version&url=https%3A%2F%2Fraw.githubusercontent.com%2Fcrowdsecurity%2Fcrowdsec-skill%2Fmain%2Fplugin%2F.claude-plugin%2Fplugin.json&color=blue)](plugin/.claude-plugin/plugin.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Agent Skills](https://img.shields.io/badge/Agent-Skills-8A2BE2)](https://docs.claude.com/en/docs/claude-code/skills)
 [![CrowdSec](https://img.shields.io/badge/CrowdSec-docs-orange)](https://docs.crowdsec.net)
@@ -77,7 +77,7 @@ The skill loads automatically once installed. Just talk to
 your agent about CrowdSec.
 
 > **Naming:** the marketplace is `crowdsecurity`, the plugin inside it is `crowdsec`,
-> and the plugin ships two skills — `crowdsec` and `crowdsec-service-api`.
+> and the plugin ships three skills — `crowdsec`, `crowdsec-service-api` and `crowdsec-hub-authoring`.
 
 **On Claude Code**
 
@@ -136,18 +136,18 @@ For authoring, head to the [CrowdSec Hub](https://hub.crowdsec.net) and the
 
 ## Reference docs
 
-Both skills are backed by 37 reference documents, each verified against a real CrowdSec
+The three skills are backed by 45 reference documents, most of them verified against a real CrowdSec
 environment before it ships:
 
 | Area | Covers |
 |---|---|
-| [`install/`](skills/crowdsec/references/install/) | bare-metal · Docker · Kubernetes · pfSense · Console enrollment |
-| [`configure/`](skills/crowdsec/references/configure/) | acquisition · hub · profiles · notifications · allowlists · [bouncers](skills/crowdsec/references/configure/bouncers/) |
-| [`appsec/`](skills/crowdsec/references/appsec/) | WAF deploy · configure · troubleshoot · [bot detection](skills/crowdsec/references/appsec/bot-detection/) |
-| [`operate/`](skills/crowdsec/references/operate/) | health checks · upgrades · multi-server |
-| [`debug/`](skills/crowdsec/references/debug/) | [common](skills/crowdsec/references/debug/common/) errors & triage · [symptoms](skills/crowdsec/references/debug/symptoms/): parsing, no alerts, not blocked |
-| [`migrate/`](skills/crowdsec/references/migrate/) | [from fail2ban](skills/crowdsec/references/migrate/from-fail2ban.md) |
-| [Service API](skills/crowdsec-service-api/references/) | authentication · blocklists · allowlists · integrations · metrics · decisions |
+| [`install/`](plugin/skills/crowdsec/references/install/) | bare-metal · Docker · Kubernetes · pfSense · Console enrollment |
+| [`configure/`](plugin/skills/crowdsec/references/configure/) | acquisition · hub · profiles · notifications · allowlists · [bouncers](plugin/skills/crowdsec/references/configure/bouncers/) |
+| [`appsec/`](plugin/skills/crowdsec/references/appsec/) | WAF deploy · configure · troubleshoot · [bot detection](plugin/skills/crowdsec/references/appsec/bot-detection/) |
+| [`operate/`](plugin/skills/crowdsec/references/operate/) | health checks · upgrades · multi-server |
+| [`debug/`](plugin/skills/crowdsec/references/debug/) | [common](plugin/skills/crowdsec/references/debug/common/) errors & triage · [symptoms](plugin/skills/crowdsec/references/debug/symptoms/): parsing, no alerts, not blocked |
+| [`migrate/`](plugin/skills/crowdsec/references/migrate/) | [from fail2ban](plugin/skills/crowdsec/references/migrate/from-fail2ban.md) |
+| [Service API](plugin/skills/crowdsec-service-api/references/) | authentication · blocklists · allowlists · integrations · metrics · decisions |
 
 ## Contributing
 
