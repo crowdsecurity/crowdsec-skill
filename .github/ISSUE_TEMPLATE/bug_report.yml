@@ -23,7 +23,7 @@ body:
     attributes:
       label: Which file?
       description: Path to the reference doc, if you know it.
-      placeholder: skills/crowdsec/references/install/docker.md
+      placeholder: plugin/skills/crowdsec/references/install/docker.md
     validations:
       required: false
 

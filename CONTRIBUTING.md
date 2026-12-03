@@ -26,14 +26,14 @@ When you run a doc's commands and see them work, stamp it in the same change.
 |---|---|
 | PR does not hand-edit the plugin version | yes |
 | `plugin.json` and `marketplace.json` versions agree | yes |
-| `claude plugin validate .` | yes |
+| `claude plugin validate ./plugin` | yes |
 | Malformed `verified:` frontmatter | yes |
 | Missing or stale (>180 days) verification records | no — informational |
 
 Run the verification report locally with:
 
 ```bash
-python3 skills/crowdsec/scripts/check-verification.py
+python3 tools/check-verification.py --root plugin/skills/crowdsec
 ```
 
 ## Cutting a release
@@ -44,7 +44,7 @@ release do the rest.
 
 To release: run the **release** workflow from the Actions tab and type the version
 (`0.3.1`, no leading `v`). It writes that version into both manifests, the changelog and the
-README badge, commits to `main`, and tags *that commit* — so `git show v0.3.1:.claude-plugin/plugin.json`
+README badge, commits to `main`, and tags *that commit* — so `git show v0.3.1:plugin/.claude-plugin/plugin.json`
 always reports `0.3.1`. The GitHub Release and the skill archives are created from the same
 commit.
 
