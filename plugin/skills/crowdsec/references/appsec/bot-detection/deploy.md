@@ -3,7 +3,7 @@ verified:
   - date: 2026-08-31
     version: "1.8.0"
     env: systemd
-    notes: "collection install, glob acquisition, nginx bouncer 1.2.2 at default config, challenge served, CDP browser rejected, alert + metrics, too-many-submissions ban; ALWAYS_SEND_TO_APPSEC semantics"
+    notes: "collection install, glob acquisition, nginx bouncer 1.2.2 at default config, challenge served, CDP browser rejected, alert + metrics, too-many-submissions ban; ALWAYS_SEND_TO_APPSEC semantics. The bouncer-side curl check was later rewritten to use a private temp dir and has not been re-run since."
   - date: 2026-08-31
     version: "1.8.0-rc2"
     env: docker
@@ -123,8 +123,10 @@ challenge — the cookie appears only on a solved submission or a `GrantChalleng
 ### b. Through the bouncer
 
 ```bash
-curl -s -o /tmp/c.html -w "%{http_code} %{size_download}\n" http://your-site/
-grep -c "CrowdSec Challenge" /tmp/c.html
+TMP=$(mktemp -d)
+curl -s -o "$TMP/c.html" -w "%{http_code} %{size_download}\n" http://your-site/
+grep -c "CrowdSec Challenge" "$TMP/c.html"
+rm -rf "$TMP"
 ```
 
 Expect `200` with a few hundred KB containing `CrowdSec Challenge`.

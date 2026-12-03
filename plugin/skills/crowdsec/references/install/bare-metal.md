@@ -3,7 +3,7 @@ verified:
   - date: 2026-12-03
     version: "1.8.2"
     env: systemd
-    notes: "clean-room run on Ubuntu 26.04: purge, repo setup, install from packagecloud, and a second identical run to confirm idempotency; dnf path not run; last full run on Debian 13 was 2026-11-17"
+    notes: "clean-room run on Ubuntu 26.04 of the private-temp-dir repo setup: purge, key import, install from packagecloud (1.8.2), and a second identical run to confirm idempotency; also confirmed a failed download stops before the root import; dnf path not run; last full run on Debian 13 was 2026-11-17"
 ---
 
 # Install — bare metal (apt/dnf + systemd)
@@ -26,14 +26,21 @@ codename.
 ```bash
 sudo apt-get update && sudo apt-get install -y ca-certificates curl gnupg
 sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL -o /tmp/crowdsec.gpgkey https://packagecloud.io/crowdsec/crowdsec/gpgkey
-sudo gpg --yes --dearmor -o /etc/apt/keyrings/crowdsec_crowdsec-archive-keyring.gpg /tmp/crowdsec.gpgkey
+TMP=$(mktemp -d)
+curl -fsSL -o "$TMP/gpgkey" https://packagecloud.io/crowdsec/crowdsec/gpgkey \
+  && sudo gpg --yes --dearmor -o /etc/apt/keyrings/crowdsec_crowdsec-archive-keyring.gpg "$TMP/gpgkey"
+rm -rf "$TMP"
 echo "deb [signed-by=/etc/apt/keyrings/crowdsec_crowdsec-archive-keyring.gpg] https://packagecloud.io/crowdsec/crowdsec/any/ any main" \
   | sudo tee /etc/apt/sources.list.d/crowdsec_crowdsec.list
 sudo apt-get update
 apt-cache policy crowdsec        # candidate must come from packagecloud.io/crowdsec/crowdsec/any any/main
 sudo apt-get install -y crowdsec
 ```
+
+The key lands in a private `mktemp -d` directory, not a fixed `/tmp` path. `/tmp` is
+world-writable, so a predictable filename lets another local user create the file first: the
+download then fails against their file while the next line, running as root, imports its
+contents as an apt trust anchor. The `&&` stops that line when the download fails.
 
 `gpg --yes` keeps the block re-runnable: once the keyring exists, `gpg` stops at an
 overwrite prompt, and on a non-interactive shell it fails outright instead of asking.
@@ -46,14 +53,16 @@ from, not just that one exists.
 ### RHEL-family systems (RHEL, Rocky, Alma, Fedora, Amazon Linux) — *untested*
 
 ```bash
-curl -fsSL -o /tmp/crowdsec.repo "https://packagecloud.io/install/repositories/crowdsec/crowdsec/config_file.repo?os=rpm_any&dist=rpm_any&source=script"
-sudo install -m 0644 /tmp/crowdsec.repo /etc/yum.repos.d/crowdsec_crowdsec.repo
+TMP=$(mktemp -d)
+curl -fsSL -o "$TMP/crowdsec.repo" "https://packagecloud.io/install/repositories/crowdsec/crowdsec/config_file.repo?os=rpm_any&dist=rpm_any&source=script" \
+  && sudo install -m 0644 "$TMP/crowdsec.repo" /etc/yum.repos.d/crowdsec_crowdsec.repo
+rm -rf "$TMP"
 sudo dnf makecache --repo crowdsec_crowdsec
 sudo dnf install crowdsec
 ```
 
 The `.repo` file is plain configuration (`baseurl`, `gpgkey`, `repo_gpgcheck`) —
-read `/tmp/crowdsec.repo` before installing.
+read `/etc/yum.repos.d/crowdsec_crowdsec.repo` before installing.
 
 What this lays down:
 

@@ -3,7 +3,7 @@ verified:
   - date: 2026-12-03
     version: "1.8.2"
     env: systemd
-    notes: "apache repo setup + install (bouncer 0.1, noble codename) clean-room on Ubuntu 26.04, plus the $API_KEY placeholder / orphan-bouncer gotcha, the directive defaults and the unsupported-codename failure; the ban/unban smoke test was not re-run; nginx path last run 2026-05-21 on 1.7.8"
+    notes: "apache private-temp-dir repo setup + install (bouncer 0.1, noble codename) clean-room on Ubuntu 26.04, plus the $API_KEY placeholder / orphan-bouncer gotcha, the directive defaults and the unsupported-codename failure; the ban/unban smoke test was not re-run; nginx path last run 2026-05-21 on 1.7.8"
   - date: 2026-05-22
     version: "1.7.8"
     env: k8s
@@ -210,8 +210,10 @@ The apache bouncer lives in its **own packagecloud repo** (`crowdsec/crowdsec-ap
 ```bash
 OS=ubuntu CODENAME=noble     # your distro + codename; see the codename gotcha below
 sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL -o /tmp/crowdsec-apache.gpgkey https://packagecloud.io/crowdsec/crowdsec-apache/gpgkey
-sudo gpg --yes --dearmor -o /etc/apt/keyrings/crowdsec_crowdsec-apache-archive-keyring.gpg /tmp/crowdsec-apache.gpgkey
+TMP=$(mktemp -d)
+curl -fsSL -o "$TMP/gpgkey" https://packagecloud.io/crowdsec/crowdsec-apache/gpgkey \
+  && sudo gpg --yes --dearmor -o /etc/apt/keyrings/crowdsec_crowdsec-apache-archive-keyring.gpg "$TMP/gpgkey"
+rm -rf "$TMP"
 echo "deb [signed-by=/etc/apt/keyrings/crowdsec_crowdsec-apache-archive-keyring.gpg] https://packagecloud.io/crowdsec/crowdsec-apache/$OS/ $CODENAME main" \
   | sudo tee /etc/apt/sources.list.d/crowdsec_crowdsec-apache.list
 sudo apt-get update

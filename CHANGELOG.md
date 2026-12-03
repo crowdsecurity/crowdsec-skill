@@ -21,6 +21,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   byte-identical to the one the piped form produced.
 
 ### Fixed
+- Repo setup downloads into a private `mktemp -d` directory instead of a fixed `/tmp` path, and
+  chains the import behind `&&`. `/tmp` is world-writable, so the predictable filename let any
+  local user create the file first: the download then failed against their file while the next
+  line, running as root, imported its contents as an apt trust anchor. The RHEL `.repo` variant
+  was worse — that file carries `baseurl` and `gpgcheck`. Affects `install/bare-metal.md` and
+  `configure/bouncers/web-servers.md`; the same pattern in
+  `appsec/bot-detection/deploy.md` was changed too, where the risk was a diagnostic reading a
+  planted file rather than privilege escalation.
 - `gpg --dearmor` in both apt repo-setup blocks now passes `--yes`. Without it, re-running
   the block once the keyring exists stops at an overwrite prompt and fails on a
   non-interactive shell. This affected the piped form too.
