@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The plugin now lives in `plugin/`, not the repository root, and
+  `marketplace.json` points at `./plugin`. The plugin directory refuses `.py`, `.sh` and
+  `CLAUDE.md` files from non-Verified organizations, so authoring-only tooling
+  (`tools/check-verification.py`, `.claude/CLAUDE.md`, `.github/`) moved outside the
+  submitted folder. Installing via `/plugin marketplace add crowdsecurity/crowdsec-skill`
+  is unchanged.
+- `tools/check-verification.py` now requires `--root` and no longer inspects `SKILL.md`.
+- Repo setup downloads the signing key and `.repo` file to a path, then acts on it, instead
+  of piping the download straight into `gpg`/`tee` (`install/bare-metal.md`,
+  `configure/bouncers/web-servers.md`). Verified on Ubuntu 26.04: the keyring is
+  byte-identical to the one the piped form produced.
+
+### Fixed
+- Repo setup downloads into a private `mktemp -d` directory instead of a fixed `/tmp` path, and
+  chains the import behind `&&`. `/tmp` is world-writable, so the predictable filename let any
+  local user create the file first: the download then failed against their file while the next
+  line, running as root, imported its contents as an apt trust anchor. The RHEL `.repo` variant
+  was worse — that file carries `baseurl` and `gpgcheck`. Affects `install/bare-metal.md` and
+  `configure/bouncers/web-servers.md`; the same pattern in
+  `appsec/bot-detection/deploy.md` was changed too, where the risk was a diagnostic reading a
+  planted file rather than privilege escalation.
+- `gpg --dearmor` in both apt repo-setup blocks now passes `--yes`. Without it, re-running
+  the block once the keyring exists stops at an overwrite prompt and fails on a
+  non-interactive shell. This affected the piped form too.
+- `configure/bouncers/web-servers.md` names the `apt-get update` error an unsupported
+  apache codename produces (`does not have a Release file`), which precedes the
+  no-candidate symptom already described.
+
+### Added
+- `install/bare-metal.md` explains why the `apt-cache policy` check matters on Ubuntu: the
+  distro ships its own `crowdsec` in `universe`, so a repo that failed to register installs
+  that instead of erroring.
+
+### Removed
+- The `verified:` frontmatter block in `crowdsec-service-api/SKILL.md`. A router carries
+  `name:` and `description:` only; the record it held is kept by
+  `references/authentication.md`.
+
 ### Added
 - `skills/crowdsec-hub-authoring/` — new skill for writing, testing and reviewing
   crowdsecurity/hub items: parsers, scenarios, whitelists/postoverflows, collections and

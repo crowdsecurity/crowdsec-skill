@@ -59,9 +59,8 @@ Other startup fatals:
 
 `Requested` climbs, `Submitted` at zero. These must reach AppSec unmodified, never the origin:
 `GET /crowdsec-internal/challenge/{challenge.js,fpscanner.js,pow-worker.js}` and
-`POST /crowdsec-internal/challenge/submit`. A `404` from your origin on
-`curl http://your-site/crowdsec-internal/challenge/pow-worker.js` means the bouncer is not
-intercepting them. Also check the browser console: a CSP from your origin or a proxy blocking
+`POST /crowdsec-internal/challenge/submit`. A `404` from your origin when you request
+`/crowdsec-internal/challenge/pow-worker.js` means the bouncer is not intercepting them. Also check the browser console: a CSP from your origin or a proxy blocking
 `blob:` workers or inline script stops the PoW — the challenge ships its own CSP and a stricter
 one overrides it. Also plausible: the client cannot run JS (API clients, feed readers, curl,
 mobile apps) — exempt by path ([./customize.md](./customize.md)).

@@ -37,7 +37,17 @@ If you are uncertain about any fact, statistic, date, or piece of technical info
 
 ## Content structure
 
-The plugin ships **three skills** under `skills/`: `crowdsec` (operational — local
+### Repository layout
+
+The submitted plugin is the **`plugin/` folder**, not the repository root. The plugin
+directory refuses `.py`, `.sh` and `CLAUDE.md` files from non-Verified organizations, so
+authoring tooling that users never need lives at the repository root, outside the submitted
+folder: `.claude/CLAUDE.md` (this file), `tools/check-verification.py`, `.github/`, and the
+repo-facing `README.md`/`CONTRIBUTING.md`/`CHANGELOG.md`. Anything under `plugin/` ships to
+users and is scanned on submission. `.claude-plugin/marketplace.json` stays at the root and
+points at `./plugin`.
+
+The plugin ships **three skills** under `plugin/skills/`: `crowdsec` (operational — local
 engine/cscli/bouncers/WAF), `crowdsec-service-api` (the premium Console cloud REST API) and
 `crowdsec-hub-authoring` (writing and reviewing crowdsecurity/hub items). Each has
 its own router `SKILL.md` and `references/`. The layout below describes the `crowdsec` skill; the
@@ -57,7 +67,7 @@ All depth lives in `references/<area>/`, organized by the axis that fits the are
 | `appsec/bot-detection/` | **lifecycle** | `overview` → `deploy` → `configure` → `customize` → `troubleshoot`. Bot detection (challenge mode) ships inside the AppSec component but is its own feature with its own install, config and failure modes, so it gets its own silo and its own routing rows — not a section of the WAF docs. `customize` is the extra step: authoring exemptions and scoring rules is the bulk of the work. |
 | `debug/` | **kind** | `common/` (`triage`, `errors`, `platform-gotchas`) + `symptoms/` (`parsing`, `no-alerts`, `not-blocked`). Feature troubleshooting is *routed to* the feature's own dir (e.g. AppSec → `appsec/troubleshoot.md`), not duplicated under debug/. |
 | `migrate/` | **source product** | `from-fail2ban`. |
-| `scripts/` | — | helper scripts (`diagnose.sh`, `check-verification.py`); stdlib/bash only, runnable in static checks. |
+| `scripts/` | — | helper scripts shipped to users (`diagnose.sh`); bash/stdlib only. Authoring-only tooling does not go here — it lives in `tools/` at the repo root, outside the submitted folder. |
 
 **Split files vs inline the prefix.** When deciding whether a platform variant gets its own file:
 
@@ -163,8 +173,11 @@ Rules:
   record and the verification happen together — never stamp from memory or inference.
 - Use ISO 8601 dates so the checker can sort and age them.
 - Don't pre-seed unverified docs with empty blocks; absence *is* the "never verified" signal.
+- **Never in a `SKILL.md`.** The plugin directory only accepts an allow-listed set of
+  frontmatter keys there, so a router carries `name:` and `description:` and nothing else.
+  Records belong to the `references/` docs whose recipes were run.
 
-`skills/crowdsec/scripts/check-verification.py --root skills/<skill>` (stdlib-only, safe to run
+`tools/check-verification.py --root plugin/skills/<skill>` (stdlib-only, safe to run
 locally; CI runs it on every skill) reports coverage,
 lists docs with no block, flags entries older than 180 days, and fails on a malformed block.
 

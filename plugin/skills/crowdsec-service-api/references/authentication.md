@@ -3,7 +3,7 @@ verified:
   - date: 2026-07-29
     version: "1.70.52"
     env: sapi
-    notes: "GET /info key validation against production SAPI (ENTERPRISE key)"
+    notes: "key resolution + GET /info validation against production SAPI (ENTERPRISE key)"
 ---
 
 # SAPI — Authentication & key handling

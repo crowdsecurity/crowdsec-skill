@@ -1,11 +1,6 @@
 ---
 name: crowdsec-service-api
 description: Use when the user wants to drive the CrowdSec Console **Service API (SAPI)** — the premium cloud REST API at admin.api.crowdsec.net — to programmatically manage blocklists (add/remove/bulk IPs, share, subscribe engines), allowlists, firewall/appliance integrations (Palo Alto, Fortinet, Cisco, F5, Sophos, pfSense/OPNsense…), remediation ROI metrics, and org-level decisions. Acts on the user's behalf with their API key. This is the cloud/API skill — for the local engine, cscli, and bouncers use the `crowdsec` skill.
-verified:
-  - date: 2026-07-29
-    version: "1.70.52"
-    env: sapi
-    notes: "key resolution + GET /info validation + list recipes against production SAPI"
 ---
 
 # CrowdSec Service API (SAPI) — cloud blocklist / allowlist / integration automation

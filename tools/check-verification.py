@@ -21,9 +21,6 @@ import datetime as dt
 import sys
 from pathlib import Path
 
-# skills/crowdsec/scripts/check-verification.py -> skills/crowdsec (the default --root)
-SKILL_ROOT = Path(__file__).resolve().parent.parent
-
 CANONICAL_ENVS = {"systemd", "docker", "k8s", "sapi", "hubtest"}
 REQUIRED_KEYS = ("date", "version", "env")
 OPTIONAL_KEYS = ("notes",)
@@ -115,20 +112,16 @@ def main() -> int:
     parser.add_argument(
         "--root",
         type=Path,
-        default=SKILL_ROOT,
-        help="skill directory to check (default: this script's own skill). "
-        "Point it at a sibling skill, e.g. --root skills/crowdsec-service-api",
+        required=True,
+        help="skill directory to check, e.g. --root plugin/skills/crowdsec",
     )
     args = parser.parse_args()
 
     skill_root = args.root.resolve()
     references = skill_root / "references"
-    skill_md = skill_root / "SKILL.md"
 
     today = dt.date.today()
     docs = sorted(references.rglob("*.md"))
-    if skill_md.exists():
-        docs.append(skill_md)
     if not docs:
         print(f"No reference docs found under {references}", file=sys.stderr)
         return 1

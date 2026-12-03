@@ -40,7 +40,7 @@ jobs:
             echo "::error::Tag v$VERSION already exists"
             exit 1
           fi
-          PREV=$(jq -r '.version' .claude-plugin/plugin.json)
+          PREV=$(jq -r '.version' plugin/.claude-plugin/plugin.json)
           # Clients cache by the version main advertises, so a release must move
           # strictly forward from it — never sideways, never backwards.
           LOWEST=$(printf '%s\n%s\n' "$PREV" "$VERSION" | sort -V | head -1)
@@ -60,7 +60,7 @@ jobs:
       - name: Bump plugin.json
         run: |
           jq --arg v "${{ steps.ver.outputs.version }}" '.version = $v' \
-            .claude-plugin/plugin.json > tmp && mv tmp .claude-plugin/plugin.json
+            plugin/.claude-plugin/plugin.json > tmp && mv tmp plugin/.claude-plugin/plugin.json
 
       - name: Bump marketplace.json crowdsec entry
         run: |
@@ -110,7 +110,7 @@ jobs:
       - name: Validate plugin
         run: |
           npm install -g @anthropic-ai/claude-code
-          claude plugin validate .
+          claude plugin validate ./plugin
 
       - name: Commit the bump
         id: commit
@@ -119,7 +119,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .claude-plugin/plugin.json .claude-plugin/marketplace.json CHANGELOG.md README.md
+          git add plugin/.claude-plugin/plugin.json .claude-plugin/marketplace.json CHANGELOG.md README.md
           if git diff --cached --quiet; then
             echo "Nothing to commit."
           else
@@ -134,8 +134,8 @@ jobs:
         run: |
           # claude.ai's web skill uploader needs SKILL.md at the archive root,
           # so zip the *contents* of each skill folder (not the folder itself).
-          ( cd skills/crowdsec && zip -r "../../crowdsec-skill-v${V}.zip" . )
-          ( cd skills/crowdsec-hub-authoring && zip -r "../../crowdsec-hub-authoring-skill-v${V}.zip" . )
+          ( cd plugin/skills/crowdsec && zip -r "../../../crowdsec-skill-v${V}.zip" . )
+          ( cd plugin/skills/crowdsec-hub-authoring && zip -r "../../../crowdsec-hub-authoring-skill-v${V}.zip" . )
 
       - name: Tag and publish the release
         env:
