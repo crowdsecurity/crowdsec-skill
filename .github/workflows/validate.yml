@@ -16,7 +16,7 @@ jobs:
 
       - name: Check version consistency
         run: |
-          PLUGIN=$(jq -r '.version' .claude-plugin/plugin.json)
+          PLUGIN=$(jq -r '.version' plugin/.claude-plugin/plugin.json)
           MARKET=$(jq -r '.plugins[] | select(.name == "crowdsec") | .version' \
             .claude-plugin/marketplace.json)
           echo "plugin.json:      $PLUGIN"
@@ -29,7 +29,7 @@ jobs:
       - name: Validate plugin
         run: |
           npm install -g @anthropic-ai/claude-code
-          claude plugin validate .
+          claude plugin validate ./plugin
 
       # Reports per-doc verification coverage (date / version / env) and flags
       # stale or missing records. Gaps and staleness are informational and do
@@ -37,9 +37,9 @@ jobs:
       - name: Verification coverage report
         run: |
           rc=0
-          for skill in skills/*/; do
+          for skill in plugin/skills/*/; do
             echo "### ${skill}"
-            python3 skills/crowdsec/scripts/check-verification.py --root "$skill" || rc=1
+            python3 tools/check-verification.py --root "$skill" || rc=1
             echo
           done
           exit $rc

@@ -32,7 +32,7 @@ When you run a doc's commands and see them work, stamp it in the same change.
 Run the verification report locally with:
 
 ```bash
-python3 skills/crowdsec/scripts/check-verification.py
+python3 tools/check-verification.py --root plugin/skills/crowdsec
 ```
 
 ## Scope

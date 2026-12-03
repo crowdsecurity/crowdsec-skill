@@ -25,6 +25,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `README.md` — **Reference docs** index linking each `references/` area.
 
 ### Changed
+- Repo layout: the plugin now lives in `plugin/` (manifest, skills, its own README and LICENSE).
+  The repo root keeps contributor tooling the plugin directory does not accept — `.claude/CLAUDE.md`,
+  `tools/`, `.github/`. `marketplace.json` stays at the root and points at `./plugin`.
+- Verification records moved from `verified:` YAML frontmatter to a `<!-- verified: ... -->` comment
+  in the same doc. Same schema, same per-doc location; skill frontmatter is now `name` + `description`
+  only, which is what the directory accepts from organizations that are not Verified.
+- `check-verification.py` moved to `tools/` (outside the plugin) and reads the comment form.
+
+### Removed
+- `scripts/diagnose.sh`. Its recipes are now commands in the docs that need them —
+  `debug/common/triage.md` § The fast path carries the per-env `cscli support dump` invocations
+  and the live `cscli` queries the dump omits, and `install/docker.md`, `install/kubernetes.md`,
+  `operate/health-check.md`, `debug/common/errors.md` and both AppSec troubleshooting docs point
+  at it. The plugin directory does not accept scripts from organizations that are not Verified.
+
 - Install docs (`install/bare-metal.md`, `operate/upgrades.md`, `configure/bouncers/web-servers.md`)
   add the packagecloud repos explicitly (GPG key + apt source / dnf `.repo`) instead of piping
   `install.crowdsec.net` or `script.deb.sh` into a root shell.
