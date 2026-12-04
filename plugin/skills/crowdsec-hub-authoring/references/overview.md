@@ -74,7 +74,7 @@ Rejected or closed (with the reasons maintainers gave):
 | A second parser for a service that already has one | extend the existing parser instead (#802, #1695, #1762, #1676) |
 | A scenario duplicating an existing one | e.g. path traversal already in `http-path-traversal-probing` (#1944), OpenVPN bf (#1762) |
 | Bespoke/personal app or private fork | belongs in local config, not the hub (#625, #1635, #1870) |
-| Source IP from an untrusted header (`X-Forwarded-For` with no trusted-proxy logic) | spoofable → anyone can get any IP banned; and breaks without a proxy (#738, #1909) |
+| Source IP from `X-Forwarded-For` without saying so | spoofable when the app is exposed without a proxy (#738, #1909). Accepted when the app is meant to be behind a proxy, the last entry is used and patterns are anchored, with a lowered scenario `confidence` and the proxy requirement in the `.md` — no private-IP trust logic in the parser (#2040) |
 | Whitelists covering huge ranges (all of AWS/Azure/GitHub) | whitelists attackers on those clouds (#834, #1465) |
 | Scenarios likely to fire on legit traffic in a default collection | e.g. xmlrpc bf kept out of the wordpress collection (#245); CVE paths used legitimately (#406) |
 | Cosmetic churn (whitespace) on popular items | every engine re-downloads and restarts for nothing (#1418) |

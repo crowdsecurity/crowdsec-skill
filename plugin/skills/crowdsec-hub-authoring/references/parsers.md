@@ -4,6 +4,10 @@ verified:
     version: "1.8.2"
     env: hubtest
     notes: "example parser via hubtest (syslog + non-syslog log_type); anchored pattern drops trailing-text line; cscli explain --log/--file and hubtest explain; grok debugging steps on a broken pattern (explain, debug: true, GREEDYDATA bisect)"
+  - date: 2026-12-04
+    version: "1.8.2"
+    env: docker
+    notes: "XFF guidance: real Radicale 3.9.2 behind nginx; unanchored XFF pattern banned an arbitrary IP from 6 unauthenticated requests (access line); anchored last-entry pattern fixed it; private-IP trust logic rejected by maintainer in favour of lower confidence + docs"
 ---
 
 # Authoring — parsers
@@ -105,11 +109,22 @@ statics:
 
 **Source IP — the most important field**
 - Set `evt.Meta.source_ip` (and keep it in `Parsed` too). It decides who gets banned.
-- Use the TCP peer, not `X-Forwarded-For`, unless the app itself validates trusted
-  proxies. Header-based IPs are spoofable when the port is exposed and break
-  without a proxy (#738, #1909). If you must, implement trusted-proxy logic
-  (right-most untrusted hop, peer must be a trusted range) — see #1909's
-  `IpInRange` expression — and document it.
+- Use the TCP peer when the app logs it. When the app only gives a usable client
+  IP through `X-Forwarded-For` (it sits behind a reverse proxy), take the
+  **last** XFF entry (the one the proxy appended) and fall back to the peer when
+  there is no header. **Don't add trusted-proxy magic in the parser** (guessing
+  that a private/loopback peer is a proxy with `IpInRange` lists): it is a
+  deployment guess the hub can't make. Instead (maintainer decision, #2040):
+  - lower `confidence` on the scenarios fed by this parser (header-based IPs are
+    spoofable when the app port is exposed without a proxy, #738, #1909);
+  - state it in the parser `.md` and the collection `.md`: the app must only be
+    reachable through the proxy, which must overwrite or append XFF;
+  - tell the contributor in the review why confidence was lowered.
+- XFF is logged verbatim, often in more than one line (access line *and* auth
+  line). Anchor so the pattern can't match inside the header, and accept any
+  text before the last `, ` (a junk first entry like `unknown` must not drop the
+  event — attackers use it to evade). Python `%r` switches to `"…"` quoting when
+  the value holds `'` — handle both quote styles (Radicale, #2040).
 - Make sure the field is always a single IP (XFF can be a comma list).
 
 **Meta conventions** (what scenarios and contexts consume)

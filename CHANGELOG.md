@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `crowdsec-hub-authoring`: new rule for parsers that take `source_ip` from `X-Forwarded-For`.
+  Use the last entry, anchor so the pattern cannot match inside the logged header, lower the
+  scenario `confidence` and document the proxy requirement in the `.md`. Do not ask for
+  private-IP trust logic in the parser. Updated `parsers.md`, `overview.md`, `scenarios.md`,
+  `review-checklist.md` and `SKILL.md`. Verified with a real Radicale 3.9.2 behind nginx in
+  docker and `cscli hubtest` (crowdsecurity/hub#2040).
+
 ## [0.3.1] - 2026-12-03
 
 ### Changed

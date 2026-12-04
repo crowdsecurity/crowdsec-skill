@@ -31,7 +31,7 @@ Reasons and precedents: [overview.md](./overview.md).
 ## Parser
 
 - [ ] `filter` on `evt.Parsed.program`; `apply_on: message`.
-- [ ] Source IP is the real peer, single value, not a client-controlled header; IPv6 handled.
+- [ ] Source IP is the real peer, single value; IPv6 handled. If it comes from `X-Forwarded-For`: last entry only, pattern can't match inside the header (check every log line that echoes it), junk first entries don't drop the event, scenario `confidence` lowered and the proxy requirement in the `.md` — ask for that, not for private-IP trust logic.
 - [ ] Patterns anchored where client text precedes the IP; no over-broad `DATA`/classes.
 - [ ] JSON via `UnmarshalJSON` (+ `startsWith "{"`), numbers cast with `int()`.
 - [ ] Custom patterns namespaced; no redefinition of built-ins.
