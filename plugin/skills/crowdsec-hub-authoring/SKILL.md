@@ -31,7 +31,7 @@ For installing, configuring or debugging a running CrowdSec, use the `crowdsec` 
 
 - Search the hub and open PRs first — extend an existing parser/scenario rather than adding a second one.
 - Author dir = name prefix = `author:`; never the `crowdsecurity/` namespace for external items; items can't be renamed.
-- Parsers: `filter` on `evt.Parsed.program`, `apply_on: message`, real peer as `source_ip`, anchored patterns around client-controlled text.
+- Parsers: `filter` on `evt.Parsed.program`, `apply_on: message`, real peer as `source_ip` (or the last `X-Forwarded-For` entry with lowered scenario `confidence` + proxy requirement in the `.md`, never private-IP trust logic), anchored patterns around client-controlled text.
 - Every item has tests (generated asserts, private IPs, scenario tests that actually overflow) and a same-name `.md`.
 - No `debug: true`, no YAML anchors, no `.index.json` / version bumps (CI does it).
 - Prove review findings with `cscli hubtest` or `cscli explain` on a crafted line before reporting them.

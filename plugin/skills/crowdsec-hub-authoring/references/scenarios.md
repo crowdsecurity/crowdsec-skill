@@ -92,7 +92,7 @@ Multiple scenarios in one file are separated by `---`; each document needs a `na
 | `service` | product or protocol |
 | `behavior` | must exist in `taxonomy/behaviors.json` (`http:bruteforce`, `http:exploit`, `http:scan`, `ssh:bruteforce`, `generic:bruteforce`, `generic:scan`, `smtp:spam`, …) |
 | `classification` | `attack.Txxxx[.xxx]` (MITRE, validated against `mitre_attack.json`), `cve.CVE-YYYY-N`, `cwe.CWE-N`; must match the actual CVE (#983) |
-| `confidence` | int 0–3: likelihood of **no** false positive (3 = 262 scenarios) |
+| `confidence` | int 0–3: likelihood of **no** false positive (3 = 262 scenarios). Lower it when the parser takes `source_ip` from a client-controllable header such as `X-Forwarded-For`, and say why in the `.md` (#2040) |
 | `spoofable` | int 0–3: 0 for TCP-based sources (312 scenarios) |
 | `label` | short human name, consistent wording with existing items ("Myservice Bruteforce", "Myservice User Enumeration") (#325, #963) |
 | `remediation` | `true` to ban; `false` for audit/info scenarios |
