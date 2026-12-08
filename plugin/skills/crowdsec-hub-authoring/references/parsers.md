@@ -8,6 +8,10 @@ verified:
     version: "1.8.2"
     env: docker
     notes: "XFF guidance: real Radicale 3.9.2 behind nginx; unanchored XFF pattern banned an arbitrary IP from 6 unauthenticated requests (access line); anchored last-entry pattern fixed it; private-IP trust logic rejected by maintainer in favour of lower confidence + docs"
+  - date: 2026-12-08
+    version: "1.8.2"
+    env: docker
+    notes: "first-entry XFF: real Mealie v3.32.0 logs the raw first X-Forwarded-For entry; a direct request with a forged header set source_ip; maintainer asked for confidence 1 (crowdsecurity/hub#2042)"
 ---
 
 # Authoring — parsers
@@ -116,9 +120,15 @@ statics:
   that a private/loopback peer is a proxy with `IpInRange` lists): it is a
   deployment guess the hub can't make. Instead (maintainer decision, #2040):
   - lower `confidence` on the scenarios fed by this parser (header-based IPs are
-    spoofable when the app port is exposed without a proxy, #738, #1909);
+    spoofable when the app port is exposed without a proxy, #738, #1909):
+    `2` when the parser takes the last XFF entry (the one the proxy appended);
+    `1` when the app itself logs only the first XFF entry or the raw header
+    (Mealie, #2042), because the client controls that entry even behind a proxy
+    that appends;
   - state it in the parser `.md` and the collection `.md`: the app must only be
-    reachable through the proxy, which must overwrite or append XFF;
+    reachable through the proxy, which must overwrite or append XFF (overwrite
+    when the app logs the first entry, e.g. nginx
+    `proxy_set_header X-Forwarded-For $remote_addr;`);
   - tell the contributor in the review why confidence was lowered.
 - XFF is logged verbatim, often in more than one line (access line *and* auth
   line). Anchor so the pattern can't match inside the header, and accept any

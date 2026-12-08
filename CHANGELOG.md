@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   private-IP trust logic in the parser. Updated `parsers.md`, `overview.md`, `scenarios.md`,
   `review-checklist.md` and `SKILL.md`. Verified with a real Radicale 3.9.2 behind nginx in
   docker and `cscli hubtest` (crowdsecurity/hub#2040).
+- `crowdsec-hub-authoring`: the `confidence` for XFF-based `source_ip` is now graded. Use `2`
+  when the parser takes the last entry. Use `1` when the app logs only the first entry or the
+  raw header, because the client controls that entry even behind a proxy that appends. The
+  `.md` must then ask for a proxy that overwrites the header. Verified with a real Mealie
+  v3.32.0 in docker (crowdsecurity/hub#2042).
 
 ## [0.3.1] - 2026-12-03
 
