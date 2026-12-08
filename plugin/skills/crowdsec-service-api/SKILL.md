@@ -91,7 +91,7 @@ All assume `KEY` is set (see operating contract). `jq` optional for readability.
 | Purpose | Command |
 |---|---|
 | Who am I / validate key | `curl -s -H "x-api-key: $KEY" $B/info` |
-| List blocklists | `curl -s -H "x-api-key: $KEY" "$B/blocklists"` |
+| List blocklists | `curl -s -H "x-api-key: $KEY" "$B/blocklists?include_filter=all"` — without `include_filter` you only get what the org already consumes |
 | List allowlists | `curl -s -H "x-api-key: $KEY" "$B/allowlists"` |
 | List integrations | `curl -s -H "x-api-key: $KEY" "$B/integrations"` |
 | List / find decisions | `curl -s -H "x-api-key: $KEY" "$B/decisions"` · `…?ips=1.2.3.4` |

@@ -1,13 +1,9 @@
 ---
 verified:
-  - date: 2026-07-29
-    version: "1.70.52"
+  - date: 2026-12-08
+    version: "1.70.115"
     env: sapi
-    notes: "create/list/get, add IPs (201), ips/delete, download (204 eventual-consistency observed); delete needs unsubscribe first (409 otherwise); search not exercised"
-  - date: 2026-07-30
-    version: "1.70.52"
-    env: sapi
-    notes: "closed loop: subscribe org (remediation required) -> PAPI force_pull -> engine active decision origin=lists on crowdsec-vm; unsubscribe then delete 204"
+    notes: "list filters + search 403 on a blocklist-scoped key; earlier on 1.70.52 (2026-07-29/30): create/list/get, add IPs, ips/delete, download eventual consistency, delete 409 until unsubscribed, and the subscribe -> PAPI force_pull -> engine decision closed loop"
 ---
 
 # SAPI — Blocklists
@@ -39,12 +35,19 @@ curl -s -H "x-api-key: $KEY" -H 'Content-Type: application/json' -X POST "$B/blo
 The response `id` is what every other call uses (`ID=<that id>`).
 
 ### List / get
+
+A bare `GET /blocklists` returns only what the org **consumes** — its own private
+lists plus its subscriptions. To see the whole catalog it can subscribe to, pass
+`include_filter=all`.
 ```bash
-curl -s -H "x-api-key: $KEY" "$B/blocklists?page=1&page_size=100"   # add subscribed_only=true to see only what you consume
+curl -s -H "x-api-key: $KEY" "$B/blocklists?page=1&page_size=100&include_filter=all"
 curl -s -H "x-api-key: $KEY" "$B/blocklists/$ID"
 ```
-Useful list filters: `subscribed_only=true`, `exclude_subscribed=true`,
-`include_filter=private,shared`, `category=…`.
+`include_filter` takes **one** value — `public`, `private`, `shared` or `all`; a
+comma-separated list is rejected with `422`. `subscribed_only=true` and
+`exclude_subscribed=true` narrow whatever `include_filter` selected, so
+`include_filter=all&exclude_subscribed=true` is "the catalog minus what I already
+pull". Also available: `category=…`.
 
 ### Update ⚠ / Delete ⚠
 ```bash
@@ -126,7 +129,10 @@ curl -s -H "x-api-key: $KEY" -X DELETE "$B/blocklists/$ID/shares/<org-uuid>"   #
 ## Discover existing blocklists — search (read-only)
 
 `POST /blocklists/search` finds catalog blocklists (CrowdSec/third-party/custom)
-you can subscribe to, filtered by pricing tier, country, classification, etc.
+you can subscribe to, filtered by pricing tier, country, classification, etc. It
+needs a **wider key scope** than the rest of this file — a blocklist-scoped key
+gets `403 {"message":"Api key does not have the right scope"}`. Fall back to
+`GET /blocklists?include_filter=all` above, which any blocklist key can read.
 ```bash
 curl -s -H "x-api-key: $KEY" -H 'Content-Type: application/json' -X POST "$B/blocklists/search" -d '{
   "query": "ssh", "pricing_tiers": ["premium"], "min_ips": 100, "page": 1, "page_size": 20
